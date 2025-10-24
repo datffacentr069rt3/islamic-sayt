@@ -1,0 +1,442 @@
+/* Полный готовый styles.css
+   - Mobile-first
+   - Переменные темы (light/dark)
+   - hero на весь экран
+   - full-bleed секции .imenn и .imen (без горизонтального скролла)
+   - карточки одной высоты (grid-auto-rows + flex)
+   - видимость кнопок в светлой и тёмной темах
+   - модальное меню/overlay скрыты по умолчанию
+   - безопасные медиазапросы и доступность
+*/
+
+/* ===== Переменные темы ===== */
+:root{
+  --bg: #f5f5f7;
+  --text: #111;
+  --muted: #555;
+  --primary-1: #2b6777;
+  --primary-2: #4ba3c7;
+  --card-bg: #ffffff;
+  --btn-text: #ffffff;
+  --radius: 10px;
+  --shadow-light: 0 4px 10px rgba(0,0,0,0.08);
+  --shadow-strong: 0 10px 30px rgba(0,0,0,0.12);
+  --max-width: 1200px;
+  --header-height: 84px;
+  --btn-padding: 10px 14px;
+}
+
+/* Тёмная тема */
+body.dark{
+  --bg: #0f1113;
+  --text: #f5f5f7;
+  --muted: #cfcfcf;
+  --primary-1: #3a3a3c;
+  --primary-2: #4ba3c7;
+  --card-bg: #151518;
+  --shadow-light: 0 6px 14px rgba(0,0,0,0.5);
+}
+
+/* ===== Reset и базовые правила ===== */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Open Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background .18s ease, color .18s ease;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Предотвращаем непреднамеренный horizontal scroll,
+   но не ломаем full-bleed: при проблемах можно убрать. */
+html, body { overflow-x: hidden; }
+
+/* ===== Header / controls (фиксированная панель) ===== */
+.header-container {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  max-width: var(--max-width);
+  z-index: 1400;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  background: rgba(255,255,255,0.14);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  box-shadow: var(--shadow-light);
+}
+
+/* ===== Универсальные кнопки ===== */
+.theme-button,
+.menuButton,
+.icon,
+.menu-button,
+.btn,
+.search-icon,
+.details-btn {
+  background: linear-gradient(120deg, var(--primary-1), var(--primary-2));
+  color: var(--btn-text);
+  border: none;
+  padding: var(--btn-padding);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 6px 18px rgba(43,103,119,0.12);
+  white-space: nowrap;
+}
+
+/* Для светлой темы добавим лёгкую границу/тень, чтобы кнопки не сливались с фоном */
+body:not(.dark) .theme-button,
+body:not(.dark) .menuButton,
+body:not(.dark) .details-btn,
+body:not(.dark) .search-icon,
+body:not(.dark) .btn {
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 8px 22px rgba(43,103,119,0.08);
+}
+
+/* Фокусная подсветка для доступности */
+:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(75,163,199,0.14);
+  border-radius: 8px;
+}
+
+/* ===== Search bar ===== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 8px;
+  margin: 0 12px;
+}
+.search-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: rgba(255,255,255,0.9);
+  color: var(--text);
+}
+body.dark .search-bar input {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* ===== HERO (первый блок: full screen) ===== */
+.hero {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 16px;
+  box-sizing: border-box;
+  background: linear-gradient(120deg, var(--primary-1), var(--primary-2));
+  color: #fff;
+}
+.hero .hero-content {
+  width: 100%;
+  max-width: 1000px;
+  padding: clamp(16px, 4vw, 40px);
+}
+.hero h1 { font-size: clamp(1.6rem, 4.5vw, 3rem); margin: 0 0 8px; }
+.hero p { font-size: clamp(.95rem, 2.2vw, 1.2rem); margin: 0; }
+
+/* ===== Full-bleed sections (.imenn / .imen) =====
+   Безопасный full-bleed: не вызывает горизонтальный скролл на большинстве сайтов. */
+.imenn,
+.imen {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  box-sizing: border-box;
+  padding: 20px 16px;
+  background: linear-gradient(120deg, var(--primary-1), var(--primary-2));
+  color: #fff;
+  z-index: 40;
+  overflow: visible;
+}
+
+/* Внутренняя обёртка для центрирования контента и ограничения ширины */
+.imenn > .full-bleed__inner,
+.imen > .full-bleed__inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+/* Если HTML нельзя менять — центрируем прямых детей */
+.imenn > *:not(.full-bleed__inner),
+.imen > *:not(.full-bleed__inner) {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+/* Типографика */
+.imenn h1, .imen h1 { margin: 0; font-size: clamp(1.2rem, 2.4vw, 2rem); }
+.imenn p, .imen p { margin: 8px 0 0; color: rgba(255,255,255,0.95); line-height: 1.45; }
+
+/* Тёмная тема для full-bleed */
+body.dark .imenn,
+body.dark .imen {
+  background: linear-gradient(120deg, #3a3a3c, #4ba3c7);
+  color: #f5f5f7;
+}
+
+/* ===== Cards grid: равные высоты ===== */
+.cards {
+  display: grid;
+  gap: clamp(12px, 3vw, 24px);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-auto-rows: 1fr; /* выравнивание высоты строк */
+  align-items: start;
+  margin-top: calc(var(--header-height) + 12px);
+  padding: 0 12px 40px;
+}
+
+/* Базовые карточки и варианты */
+.card, .cardd, .carddd, .cardddf {
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-light);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+/* Контент карточки растягивается */
+.card .card-body,
+.cardd .card-body,
+.carddd .card-body,
+.cardddf .card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* На случай, если HTML менять нельзя */
+.card > *:last-child,
+.cardd > *:last-child,
+.carddd > *:last-child,
+.cardddf > *:last-child {
+  flex: 1 1 auto;
+}
+
+/* Тексты в карточках — контрастные */
+.card h2,
+.card h3,
+.card p,
+.card .card-title {
+  color: var(--text);
+  line-height: 1.4;
+}
+
+/* Кнопки в карточках — видны в обеих темах */
+.card .btn,
+.card .details-btn,
+.card a .btn {
+  display: inline-block;
+  padding: 8px 12px;
+  color: var(--btn-text);
+  background: linear-gradient(120deg, var(--primary-1), var(--primary-2));
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(43,103,119,0.08);
+  text-decoration: none;
+}
+
+/* Если кнопка в ссылке — делаем ссылку inline-block */
+.card a { text-decoration: none; display: inline-block; }
+
+/* Hover */
+.details-btn:hover,
+.theme-button:hover,
+.menuButton:hover,
+.search-icon:hover {
+  transform: translateY(-2px);
+}
+
+/* Ссылки */
+.card a, .card a:visited { color: var(--primary-1); }
+
+/* Картинки / iframe */
+.card img, .card figure img, .carddd img, .cardddf img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.iframee { display: flex; flex-direction: column; gap: 16px; align-items: center; padding: 8px; width: 100%; }
+.iframee iframe, .iframee video { width: 100%; aspect-ratio: 16/9; border: 0; display: block; }
+
+/* Details collapse */
+.details {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height .28s ease, opacity .18s ease;
+}
+.details.open {
+  max-height: 400px;
+  opacity: 1;
+}
+
+/* ===== Not found overlay (поиск) ===== */
+#notFoundOverlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.7);
+  z-index: 1400;
+  padding: 20px;
+  backdrop-filter: blur(6px);
+}
+#notFoundOverlay.active {
+  display: flex;
+}
+#notFoundOverlay .not-found-message {
+  color: #fff;
+  font-size: clamp(1.25rem, 3.2vw, 2rem);
+  text-align: center;
+}
+
+/* ===== Menu & overlay ===== */
+.overlay,
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .22s ease, visibility .22s;
+  z-index: 1200;
+}
+.overlay.active,
+#overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Центрированное модальное меню */
+.modal-menu,
+#menu {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%) scale(.98);
+  background: var(--card-bg);
+  color: inherit;
+  padding: 18px;
+  width: min(92%, 420px);
+  max-width: 420px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  z-index: 1250;
+}
+.modal-menu.active,
+#menu.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%,-50%) scale(1);
+  pointer-events: auto;
+}
+
+/* Slide panel safety (если используется) */
+.menu {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -110%;
+  width: min(85%,380px);
+  padding: 18px;
+  background: var(--card-bg);
+  box-shadow: 4px 0 24px rgba(0,0,0,0.12);
+  transition: left .28s ease;
+  z-index: 1250;
+  pointer-events: none;
+}
+.menu.active { left: 0; pointer-events: auto; }
+
+/* Блокировка прокрутки при открытом меню */
+body.no-scroll { overflow: hidden; touch-action: none; }
+
+/* Кнопка закрытия меню */
+.close-menu, #closeMenu {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* ===== Footer ===== */
+footer {
+  text-align: center;
+  padding: 18px 12px;
+  background: linear-gradient(120deg, var(--primary-1), var(--primary-2));
+  color: #fff;
+  margin-top: 32px;
+}
+
+/* ===== Responsive tweaks ===== */
+@media (max-width: 768px) {
+  .header-container {
+    width: calc(100% - 20px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px;
+    gap: 8px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    margin-top: calc(64px + 8px);
+  }
+  .card { min-height: auto; }
+  .search-bar { order: 3; width: 100%; margin-top: 6px; }
+  .imenn, .imen { padding: 14px 12px; }
+}
+
+/* Reduce motion for users who prefer that */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Backwards compatibility: ensure classes you used remain defined */
+.imenn, .imen { /* defined above as full-bleed */ }
